@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPTOK — Sistem Informasi Purchasing Toko Kelontong</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.9.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f4f3f0;
+    --surface-1: #eeede9;
+    --surface-2: #ffffff;
+    --text-primary: #1a1a18;
+    --text-secondary: #5a5a56;
+    --text-muted: #8a8a84;
+    --border: #e0dfd8;
+    --border-strong: #c8c7c0;
+    --radius: 8px;
+    --bg-accent: #e6f1fb;
+    --text-accent: #185fa5;
+    --fill-accent: #378add;
+    --bg-success: #eaf3de;
+    --text-success: #3b6d11;
+    --bg-warning: #faeeda;
+    --text-warning: #854f0b;
+    --bg-danger: #fcebeb;
+    --text-danger: #a32d2d;
+    --fill-danger: #e24b4a;
+    --fill-warning: #ef9f27;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1c1c1a;
+      --surface-1: #242422;
+      --surface-2: #2e2e2b;
+      --text-primary: #f0efe8;
+      --text-secondary: #a8a8a0;
+      --text-muted: #6a6a64;
+      --border: #3a3a36;
+      --border-strong: #4a4a46;
+      --bg-accent: #0c447c;
+      --text-accent: #85b7eb;
+      --fill-accent: #378add;
+      --bg-success: #27500a;
+      --text-success: #97c459;
+      --bg-warning: #633806;
+      --text-warning: #ef9f27;
+      --bg-danger: #791f1f;
+      --text-danger: #f09595;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--surface-1);
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  .logo {
+    padding: 0 16px 18px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .logo-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 10px 16px 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin: 1px 8px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: background 0.12s;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: var(--bg-accent); color: var(--text-accent); }
+  .nav-item i { font-size: 16px; flex-shrink: 0; }
+
+  .badge {
+    margin-left: auto;
+    background: var(--fill-danger);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 10px;
+    padding: 1px 7px;
+    font-weight: 600;
+  }
+
+  .badge.warn { background: var(--fill-warning); }
+
+  .sidebar-spacer { flex: 1; }
+
+  /* ── Main ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar {
+    padding: 13px 20px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 13px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    cursor: pointer;
+    border: 0.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-family: inherit;
+    transition: background 0.1s;
+  }
+
+  .btn:hover { background: var(--surface-1); }
+  .btn i { font-size: 14px; }
+
+  .btn-primary {
+    background: var(--fill-accent);
+    color: #fff;
+    border-color: var(--fill-accent);
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+
+  .content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--surface-0);
+  }
+
+  /* ── Stat cards ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--surface-1);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+  .stat-value { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+
+  .stat-note { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+  .stat-note.up   { color: var(--text-success); }
+  .stat-note.warn { color: var(--text-warning); }
+  .stat-note.danger { color: var(--text-danger); }
+
+  /* ── Panels ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .panel {
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .panel-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+
+  .link {
+    font-size: 11px;
+    color: var(--text-accent);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  /* ── Tables ── */
+  .table { width: 100%; border-collapse: collapse; }
+
+  .table th {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    text-align: left;
+    padding: 0 0 8px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .table td {
+    font-size: 12px;
+    padding: 9px 0;
+    border-bottom: 0.5px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .table tr:last-child td { border-bottom: none; }
+
+  /* ── Status badges ── */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .s-wait   { background: var(--bg-warning); color: var(--text-warning); }
+  .s-done   { background: var(--bg-success); color: var(--text-success); }
+  .s-reject { background: var(--bg-danger);  color: var(--text-danger); }
+
+  /* ── Notifications ── */
+  .notif-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .notif {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px;
+    border-radius: var(--radius);
+    background: var(--surface-1);
+  }
+
+  .notif-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .notif-icon.warn   { background: var(--bg-warning); }
+  .notif-icon.danger { background: var(--bg-danger); }
+  .notif-icon.ok     { background: var(--bg-success); }
+  .notif-icon i { font-size: 14px; }
+  .notif-icon.warn   i { color: var(--text-warning); }
+  .notif-icon.danger i { color: var(--text-danger); }
+  .notif-icon.ok     i { color: var(--text-success); }
+
+  .notif-text { flex: 1; }
+  .notif-title { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .notif-desc  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .notif-time  { font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+
+  /* ── Stock items ── */
+  .stok-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .stok-item:last-child { border-bottom: none; }
+  .stok-name { font-size: 12px; color: var(--text-primary); flex: 1; }
+
+  .stok-qty       { font-size: 12px; font-weight: 500; }
+  .stok-qty.low   { color: var(--text-danger); }
+  .stok-qty.mid   { color: var(--text-warning); }
+  .stok-qty.ok    { color: var(--text-success); }
+
+  .mini-tag { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; }
+  .mini-tag.low  { background: var(--bg-danger);  color: var(--text-danger); }
+  .mini-tag.mid  { background: var(--bg-warning); color: var(--text-warning); }
+  .mini-tag.ok   { background: var(--bg-success); color: var(--text-success); }
+
+  /* ── Pages ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Tabs ── */
+  .tab-nav {
+    display: flex;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 16px;
+    gap: 0;
+  }
+
+  .tab-btn {
+    padding: 9px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font-family: inherit;
+    transition: color 0.1s, border-color 0.1s;
+  }
+
+  .tab-btn:hover { color: var(--text-primary); }
+  .tab-btn.active { color: var(--text-accent); border-bottom-color: var(--fill-accent); font-weight: 500; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Form (Purchase Order) ── */
+  .po-form { display: grid; gap: 14px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+  .form-group label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 12px;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.1s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus { border-color: var(--fill-accent); }
+
+  .item-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+
+  .item-row input {
+    font-size: 12px;
+    padding: 7px 9px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: inherit;
+    outline: none;
+  }
+
+  .item-row input:focus { border-color: var(--fill-accent); }
+  .item-name  { flex: 2; }
+  .item-qty   { flex: 1; }
+  .item-price { flex: 1.5; }
+
+  .btn-del {
+    padding: 6px 9px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--bg-danger);
+    background: var(--bg-danger);
+    color: var(--text-danger);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .total-label { font-size: 12px; color: var(--text-muted); }
+  .total-val   { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar input,
+  .filter-bar select {
+    font-size: 12px;
+    padding: 7px 10px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font-family: inherit;
+    outline: none;
+  }
+
+  .filter-bar input { flex: 1; min-width: 160px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 56px; }
+    .logo-title span, .logo-sub, .nav-item span, .nav-section { display: none; }
+    .nav-item { justify-content: center; padding: 10px; }
+    .nav-item i { margin: 0; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar" aria-label="Navigasi utama">
+    <div class="logo">
+      <div class="logo-title">
+        <i class="ti ti-building-store" aria-hidden="true"></i>
+        <span>SIPTOK</span>
+      </div>
+      <div class="logo-sub">Toko Kelontong</div>
+    </div>
+
+    <span class="nav-section">Utama</span>
+    <div class="nav-item active" onclick="showPage('dashboard')" role="button" tabindex="0">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+      <span>Dashboard</span>
+    </div>
+
+    <span class="nav-section">Pembelian</span>
+    <div class="nav-item" onclick="showPage('po')" role="button" tabindex="0">
+      <i class="ti ti-file-invoice" aria-hidden="true"></i>
+      <span>Purchase Order</span>
+      <span class="badge" aria-label="3 PO menunggu">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('invoice')" role="button" tabindex="0">
+      <i class="ti ti-receipt" aria-hidden="true"></i>
+      <span>Invoice</span>
+    </div>
+
+    <span class="nav-section">Inventori</span>
+    <div class="nav-item" onclick="showPage('stok')" role="button" tabindex="0">
+      <i class="ti ti-package" aria-hidden="true"></i>
+      <span>Stok Barang</span>
+      <span class="badge warn" aria-label="5 item menipis">5</span>
+    </div>
+    <div class="nav-item" onclick="showPage('supplier')" role="button" tabindex="0">
+      <i class="ti ti-truck" aria-hidden="true"></i>
+      <span>Supplier</span>
+    </div>
+
+    <span class="nav-section">Laporan</span>
+    <div class="nav-item" onclick="showPage('laporan')" role="button" tabindex="0">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i>
+      <span>Laporan</span>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="nav-item" role="button" tabindex="0">
+      <i class="ti ti-settings" aria-hidden="true"></i>
+      <span>Pengaturan</span>
+    </div>
+    <div class="nav-item" role="button" tabindex="0">
+      <i class="ti ti-user-circle" aria-hidden="true"></i>
+      <span>Akun</span>
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <span class="topbar-title" id="page-title">Dashboard</span>
+      <div class="topbar-actions">
+        <button class="btn" onclick="showPage('po')">
+          <i class="ti ti-bell" aria-hidden="true"></i>3 notifikasi
+        </button>
+        <button class="btn btn-primary" onclick="showPage('buat-po')">
+          <i class="ti ti-plus" aria-hidden="true"></i>Buat PO
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ══════════════════════════════════
+           PAGE: DASHBOARD
+      ══════════════════════════════════ -->
+      <section id="page-dashboard" class="page active" aria-label="Dashboard">
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Pembelian bulan ini</div>
+            <div class="stat-value">Rp 4,2 jt</div>
+            <div class="stat-note up">+12% vs bulan lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">PO aktif</div>
+            <div class="stat-value">7</div>
+            <div class="stat-note warn">3 menunggu persetujuan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Invoice belum bayar</div>
+            <div class="stat-value">4</div>
+            <div class="stat-note danger">Jatuh tempo 2 hari</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Barang stok menipis</div>
+            <div class="stat-value">5</div>
+            <div class="stat-note danger">Perlu restock segera</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title"><i class="ti ti-file-invoice" aria-hidden="true" style="margin-right:5px"></i>PO terbaru</span>
+              <a class="link" onclick="showPage('po')">lihat semua →</a>
+            </div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>No. PO</th>
+                  <th>Supplier</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>PO-045</td><td>UD Makmur</td><td>Rp 850rb</td><td><span class="status s-wait">Menunggu</span></td></tr>
+                <tr><td>PO-044</td><td>Toko Budi</td><td>Rp 1,2 jt</td><td><span class="status s-done">Disetujui</span></td></tr>
+                <tr><td>PO-043</td><td>CV Sejahtera</td><td>Rp 460rb</td><td><span class="status s-done">Selesai</span></td></tr>
+                <tr><td>PO-042</td><td>UD Makmur</td><td>Rp 320rb</td><td><span class="status s-reject">Ditolak</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title"><i class="ti ti-bell" aria-hidden="true" style="margin-right:5px"></i>Notifikasi stok</span>
+              <a class="link" onclick="showPage('stok')">lihat stok →</a>
+            </div>
+            <div class="notif-list">
+              <div class="notif">
+                <div class="notif-icon danger"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
+                <div class="notif-text">
+                  <div class="notif-title">Indomie Goreng — stok habis</div>
+                  <div class="notif-desc">Stok tersisa 0 pcs, segera reorder</div>
+                </div>
+                <div class="notif-time">09:15</div>
+              </div>
+              <div class="notif">
+                <div class="notif-icon warn"><i class="ti ti-alert-circle" aria-hidden="true"></i></div>
+                <div class="notif-text">
+                  <div class="notif-title">Minyak Goreng 1L — menipis</div>
+                  <div class="notif-desc">Sisa 4 botol dari min. 10</div>
+                </div>
+                <div class="notif-time">08:40</div>
+              </div>
+              <div class="notif">
+                <div class="notif-icon ok"><i class="ti ti-check" aria-hidden="true"></i></div>
+                <div class="notif-text">
+                  <div class="notif-title">PO-044 diverifikasi pemilik</div>
+                  <div class="notif-desc">Invoice sudah dapat diarsipkan</div>
+                </div>
+                <div class="notif-time">08:10</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title"><i class="ti ti-package" aria-hidden="true" style="margin-right:5px"></i>Barang stok menipis</span>
+            <a class="link" onclick="showPage('stok')">kelola stok →</a>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 24px">
+            <div>
+              <div class="stok-item"><span class="stok-name">Indomie Goreng</span><span class="stok-qty low">0 pcs</span><span class="mini-tag low">Habis</span></div>
+              <div class="stok-item"><span class="stok-name">Minyak Goreng 1L</span><span class="stok-qty low">4 btl</span><span class="mini-tag low">Kritis</span></div>
+            </div>
+            <div>
+              <div class="stok-item"><span class="stok-name">Gula Pasir 1kg</span><span class="stok-qty mid">6 kg</span><span class="mini-tag mid">Menipis</span></div>
+              <div class="stok-item"><span class="stok-name">Sabun Mandi Lifebuoy</span><span class="stok-qty mid">7 pcs</span><span class="mini-tag mid">Menipis</span></div>
+            </div>
+            <div>
+              <div class="stok-item"><span class="stok-name">Teh Botol Sosro</span><span class="stok-qty mid">8 btl</span><span class="mini-tag mid">Menipis</span></div>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- /dashboard -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: PURCHASE ORDER
+      ══════════════════════════════════ -->
+      <section id="page-po" class="page" aria-label="Purchase Order">
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn btn-primary" onclick="showPage('buat-po')">
+            <i class="ti ti-plus" aria-hidden="true"></i>Buat PO baru
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="tab-nav" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab(this,'po-semua')">Semua PO</button>
+            <button class="tab-btn" role="tab" onclick="switchTab(this,'po-menunggu')">Menunggu (3)</button>
+            <button class="tab-btn" role="tab" onclick="switchTab(this,'po-disetujui')">Disetujui</button>
+            <button class="tab-btn" role="tab" onclick="switchTab(this,'po-selesai')">Selesai</button>
+          </div>
+
+          <div id="po-semua" class="tab-panel active">
+            <table class="table">
+              <thead>
+                <tr><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Item</th><th>Total</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PO-045</td><td>28 Jun 2026</td><td>UD Makmur</td><td>5 item</td><td>Rp 850.000</td><td><span class="status s-wait">Menunggu</span></td><td><a class="link">detail →</a></td></tr>
+                <tr><td>PO-044</td><td>27 Jun 2026</td><td>Toko Budi</td><td>8 item</td><td>Rp 1.200.000</td><td><span class="status s-done">Disetujui</span></td><td><a class="link">detail →</a></td></tr>
+                <tr><td>PO-043</td><td>25 Jun 2026</td><td>CV Sejahtera</td><td>3 item</td><td>Rp 460.000</td><td><span class="status s-done">Selesai</span></td><td><a class="link">detail →</a></td></tr>
+                <tr><td>PO-042</td><td>23 Jun 2026</td><td>UD Makmur</td><td>2 item</td><td>Rp 320.000</td><td><span class="status s-reject">Ditolak</span></td><td><a class="link">detail →</a></td></tr>
+                <tr><td>PO-041</td><td>20 Jun 2026</td><td>PT Nusantara</td><td>10 item</td><td>Rp 2.100.000</td><td><span class="status s-wait">Menunggu</span></td><td><a class="link">detail →</a></td></tr>
+                <tr><td>PO-040</td><td>18 Jun 2026</td><td>Toko Budi</td><td>6 item</td><td>Rp 730.000</td><td><span class="status s-wait">Menunggu</span></td><td><a class="link">detail →</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="po-menunggu" class="tab-panel">
+            <table class="table">
+              <thead>
+                <tr><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Total</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PO-045</td><td>28 Jun 2026</td><td>UD Makmur</td><td>Rp 850.000</td><td><button class="btn" style="font-size:11px;padding:4px 10px"><i class="ti ti-check" aria-hidden="true"></i>Setujui</button></td></tr>
+                <tr><td>PO-041</td><td>20 Jun 2026</td><td>PT Nusantara</td><td>Rp 2.100.000</td><td><button class="btn" style="font-size:11px;padding:4px 10px"><i class="ti ti-check" aria-hidden="true"></i>Setujui</button></td></tr>
+                <tr><td>PO-040</td><td>18 Jun 2026</td><td>Toko Budi</td><td>Rp 730.000</td><td><button class="btn" style="font-size:11px;padding:4px 10px"><i class="ti ti-check" aria-hidden="true"></i>Setujui</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="po-disetujui" class="tab-panel">
+            <table class="table">
+              <thead>
+                <tr><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Total</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PO-044</td><td>27 Jun 2026</td><td>Toko Budi</td><td>Rp 1.200.000</td><td><span class="status s-done">Disetujui</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="po-selesai" class="tab-panel">
+            <table class="table">
+              <thead>
+                <tr><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Total</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PO-043</td><td>25 Jun 2026</td><td>CV Sejahtera</td><td>Rp 460.000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section><!-- /po -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: BUAT PO
+      ══════════════════════════════════ -->
+      <section id="page-buat-po" class="page" aria-label="Buat Purchase Order">
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Purchase Order baru</span>
+            <a class="link" onclick="showPage('po')">← kembali</a>
+          </div>
+
+          <div class="po-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="po-supplier">Supplier</label>
+                <select id="po-supplier">
+                  <option value="">Pilih supplier...</option>
+                  <option>UD Makmur Jaya</option>
+                  <option>Toko Budi Santosa</option>
+                  <option>CV Sejahtera Abadi</option>
+                  <option>PT Nusantara Abadi</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="po-tanggal">Tanggal PO</label>
+                <input type="date" id="po-tanggal" value="2026-06-29">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="po-kirim">Perkiraan tanggal kirim</label>
+                <input type="date" id="po-kirim" value="2026-07-01">
+              </div>
+              <div class="form-group">
+                <label for="po-catatan">Catatan (opsional)</label>
+                <input type="text" id="po-catatan" placeholder="Misal: kirim pagi hari">
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:500">Item barang</div>
+              <div id="item-list">
+                <div class="item-row">
+                  <input class="item-name" type="text" placeholder="Nama barang">
+                  <input class="item-qty" type="number" placeholder="Qty" min="1" step="1" oninput="calcTotal()">
+                  <input class="item-price" type="number" placeholder="Harga satuan" oninput="calcTotal()">
+                  <button class="btn-del" onclick="delItem(this)" aria-label="Hapus item">
+                    <i class="ti ti-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <button class="btn" style="margin-top:8px;font-size:12px" onclick="addItem()">
+                <i class="ti ti-plus" aria-hidden="true"></i>Tambah item
+              </button>
+            </div>
+
+            <div class="total-row">
+              <span class="total-label">Total estimasi</span>
+              <span class="total-val" id="total-po">Rp 0</span>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" onclick="showPage('po')">Batal</button>
+              <button class="btn btn-primary" onclick="simpanPO()">
+                <i class="ti ti-device-floppy" aria-hidden="true"></i>Simpan PO
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- /buat-po -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: INVOICE
+      ══════════════════════════════════ -->
+      <section id="page-invoice" class="page" aria-label="Manajemen Invoice">
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn btn-primary">
+            <i class="ti ti-plus" aria-hidden="true"></i>Catat invoice baru
+          </button>
+        </div>
+
+        <div class="panel">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>No. Faktur</th>
+                <th>Supplier</th>
+                <th>Tgl Invoice</th>
+                <th>Jatuh Tempo</th>
+                <th>Total Tagihan</th>
+                <th>Status Bayar</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>INV-2026-089</td><td>UD Makmur</td><td>27 Jun</td><td>04 Jul</td>
+                <td>Rp 850.000</td>
+                <td><span class="status s-wait">Belum bayar</span></td>
+                <td><a class="link">detail →</a></td>
+              </tr>
+              <tr>
+                <td>INV-2026-088</td><td>Toko Budi</td><td>26 Jun</td><td>03 Jul</td>
+                <td>Rp 1.200.000</td>
+                <td><span class="status s-wait">Belum bayar</span></td>
+                <td><a class="link">detail →</a></td>
+              </tr>
+              <tr>
+                <td>INV-2026-087</td><td>CV Sejahtera</td><td>24 Jun</td><td>01 Jul</td>
+                <td>Rp 460.000</td>
+                <td><span class="status s-reject">Jatuh tempo</span></td>
+                <td><a class="link">detail →</a></td>
+              </tr>
+              <tr>
+                <td>INV-2026-086</td><td>PT Nusantara</td><td>20 Jun</td><td>27 Jun</td>
+                <td>Rp 2.100.000</td>
+                <td><span class="status s-done">Lunas</span></td>
+                <td><a class="link">detail →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section><!-- /invoice -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: STOK BARANG
+      ══════════════════════════════════ -->
+      <section id="page-stok" class="page" aria-label="Manajemen Stok">
+
+        <div class="filter-bar">
+          <input type="text" placeholder="Cari barang..." aria-label="Cari barang">
+          <select aria-label="Filter kategori">
+            <option>Semua kategori</option>
+            <option>Makanan</option>
+            <option>Minuman</option>
+            <option>Kebersihan</option>
+          </select>
+          <select aria-label="Filter status stok">
+            <option>Semua status</option>
+            <option>Habis</option>
+            <option>Kritis</option>
+            <option>Menipis</option>
+            <option>Aman</option>
+          </select>
+          <button class="btn btn-primary">
+            <i class="ti ti-plus" aria-hidden="true"></i>Tambah barang
+          </button>
+        </div>
+
+        <div class="panel">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Stok</th>
+                <th>Min Stok</th>
+                <th>Status</th>
+                <th>Terakhir Update</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Indomie Goreng</td><td>Makanan</td>
+                <td style="font-weight:500;color:var(--text-danger)">0 pcs</td>
+                <td>12</td>
+                <td><span class="status s-reject">Habis</span></td>
+                <td>29 Jun</td>
+                <td><button class="btn" style="font-size:11px;padding:4px 10px"><i class="ti ti-refresh" aria-hidden="true"></i>Restock</button></td>
+              </tr>
+              <tr>
+                <td>Minyak Goreng 1L</td><td>Makanan</td>
+                <td style="font-weight:500;color:var(--text-danger)">4 btl</td>
+                <td>10</td>
+                <td><span class="status s-reject">Kritis</span></td>
+                <td>28 Jun</td>
+                <td><button class="btn" style="font-size:11px;padding:4px 10px"><i class="ti ti-refresh" aria-hidden="true"></i>Restock</button></td>
+              </tr>
+              <tr>
+                <td>Gula Pasir 1kg</td><td>Makanan</td>
+                <td style="font-weight:500;color:var(--text-warning)">6 kg</td>
+                <td>10</td>
+                <td><span class="status s-wait">Menipis</span></td>
+                <td>28 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td>Sabun Mandi Lifebuoy</td><td>Kebersihan</td>
+                <td style="font-weight:500;color:var(--text-warning)">7 pcs</td>
+                <td>10</td>
+                <td><span class="status s-wait">Menipis</span></td>
+                <td>27 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td>Teh Botol Sosro</td><td>Minuman</td>
+                <td style="font-weight:500;color:var(--text-warning)">8 btl</td>
+                <td>12</td>
+                <td><span class="status s-wait">Menipis</span></td>
+                <td>27 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td>Aqua Gelas 240ml</td><td>Minuman</td>
+                <td style="font-weight:500;color:var(--text-success)">48 pcs</td>
+                <td>20</td>
+                <td><span class="status s-done">Aman</span></td>
+                <td>26 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td>Rinso Deterjen 800g</td><td>Kebersihan</td>
+                <td style="font-weight:500;color:var(--text-success)">15 pcs</td>
+                <td>8</td>
+                <td><span class="status s-done">Aman</span></td>
+                <td>25 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td>Beras Cap Ayam 5kg</td><td>Makanan</td>
+                <td style="font-weight:500;color:var(--text-success)">20 kg</td>
+                <td>10</td>
+                <td><span class="status s-done">Aman</span></td>
+                <td>25 Jun</td>
+                <td><a class="link">edit</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section><!-- /stok -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: SUPPLIER
+      ══════════════════════════════════ -->
+      <section id="page-supplier" class="page" aria-label="Data Supplier">
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn btn-primary">
+            <i class="ti ti-plus" aria-hidden="true"></i>Tambah supplier
+          </button>
+        </div>
+
+        <div class="panel">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nama Supplier</th>
+                <th>Kontak</th>
+                <th>No. Telepon</th>
+                <th>Alamat</th>
+                <th>Total PO</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:500">UD Makmur Jaya</td>
+                <td>Pak Slamet</td>
+                <td>0812-3456-7890</td>
+                <td>Jl. Pasar Legi No. 12</td>
+                <td>24 PO</td>
+                <td><span class="status s-done">Aktif</span></td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Toko Budi Santosa</td>
+                <td>Budi</td>
+                <td>0856-1234-5678</td>
+                <td>Jl. Kartika No. 5</td>
+                <td>18 PO</td>
+                <td><span class="status s-done">Aktif</span></td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">CV Sejahtera Abadi</td>
+                <td>Ibu Rina</td>
+                <td>0821-9876-5432</td>
+                <td>Boyolali</td>
+                <td>12 PO</td>
+                <td><span class="status s-done">Aktif</span></td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">PT Nusantara Abadi</td>
+                <td>Pak Taufik</td>
+                <td>0877-6543-2109</td>
+                <td>Karanganyar</td>
+                <td>8 PO</td>
+                <td><span class="status s-done">Aktif</span></td>
+                <td><a class="link">edit</a></td>
+              </tr>
+              <tr>
+                <td style="font-weight:500">Distributor XYZ</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>2 PO</td>
+                <td><span class="status" style="background:var(--surface-1);color:var(--text-muted);border:0.5px solid var(--border)">Tidak aktif</span></td>
+                <td><a class="link">edit</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section><!-- /supplier -->
+
+
+      <!-- ══════════════════════════════════
+           PAGE: LAPORAN
+      ══════════════════════════════════ -->
+      <section id="page-laporan" class="page" aria-label="Laporan Pembelian">
+
+        <div class="panel" style="margin-bottom:14px">
+          <div class="panel-header">
+            <span class="panel-title">Filter periode</span>
+          </div>
+          <div class="form-row" style="max-width:500px">
+            <div class="form-group">
+              <label>Dari</label>
+              <input type="date" value="2026-06-01">
+            </div>
+            <div class="form-group">
+              <label>Sampai</label>
+              <input type="date" value="2026-06-29">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" style="font-size:12px">
+              <i class="ti ti-search" aria-hidden="true"></i>Tampilkan laporan
+            </button>
+            <button class="btn" style="font-size:12px;margin-left:8px">
+              <i class="ti ti-download" aria-hidden="true"></i>Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total pembelian</div>
+            <div class="stat-value">Rp 4,2 jt</div>
+            <div class="stat-note">Juni 2026</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Jumlah PO</div>
+            <div class="stat-value">12</div>
+            <div class="stat-note">Bulan ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Supplier aktif</div>
+            <div class="stat-value">4</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rata-rata per PO</div>
+            <div class="stat-value">Rp 350rb</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Riwayat pembelian per supplier</span>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Supplier</th><th>Jumlah PO</th><th>Total Pembelian</th><th>Invoice Lunas</th><th>Invoice Belum</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>UD Makmur Jaya</td><td>5</td><td>Rp 1.800.000</td><td>3</td><td>2</td></tr>
+              <tr><td>Toko Budi Santosa</td><td>4</td><td>Rp 1.400.000</td><td>4</td><td>0</td></tr>
+              <tr><td>CV Sejahtera Abadi</td><td>2</td><td>Rp 760.000</td><td>1</td><td>1</td></tr>
+              <tr><td>PT Nusantara Abadi</td><td>1</td><td>Rp 240.000</td><td>1</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section><!-- /laporan -->
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+  const pageTitles = {
+    'dashboard': 'Dashboard',
+    'po': 'Purchase Order',
+    'buat-po': 'Buat Purchase Order',
+    'invoice': 'Invoice',
+    'stok': 'Manajemen Stok',
+    'supplier': 'Data Supplier',
+    'laporan': 'Laporan Pembelian',
+  };
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + id);
+    if (el) el.classList.add('active');
+
+    document.getElementById('page-title').textContent = pageTitles[id] || id;
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const map = {
+      'dashboard': 0, 'po': 1, 'buat-po': 1, 'invoice': 2,
+      'stok': 3, 'supplier': 4, 'laporan': 5,
+    };
+    const items = document.querySelectorAll('.nav-item');
+    const idx = map[id];
+    if (idx !== undefined && items[idx]) items[idx].classList.add('active');
+  }
+
+  function switchTab(btn, tabId) {
+    const panel = btn.closest('.panel');
+    panel.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    panel.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('active'));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+  }
+
+  function addItem() {
+    const list = document.getElementById('item-list');
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input class="item-name" type="text" placeholder="Nama barang">
+      <input class="item-qty" type="number" placeholder="Qty" min="1" step="1" oninput="calcTotal()">
+      <input class="item-price" type="number" placeholder="Harga satuan" oninput="calcTotal()">
+      <button class="btn-del" onclick="delItem(this)" aria-label="Hapus item">
+        <i class="ti ti-trash" aria-hidden="true"></i>
+      </button>`;
+    list.appendChild(row);
+  }
+
+  function delItem(btn) {
+    btn.closest('.item-row').remove();
+    calcTotal();
+  }
+
+  function calcTotal() {
+    let total = 0;
+    document.querySelectorAll('.item-row').forEach(row => {
+      const qty   = parseFloat(row.querySelector('.item-qty').value)   || 0;
+      const price = parseFloat(row.querySelector('.item-price').value) || 0;
+      total += qty * price;
+    });
+    document.getElementById('total-po').textContent =
+      'Rp ' + Math.round(total).toLocaleString('id-ID');
+  }
+
+  function simpanPO() {
+    const supplier = document.getElementById('po-supplier').value;
+    if (!supplier) {
+      alert('Pilih supplier terlebih dahulu.');
+      return;
+    }
+    alert('Purchase Order berhasil disimpan!\nStatus: Menunggu Persetujuan');
+    showPage('po');
+  }
+
+  // Keyboard navigation for sidebar
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
